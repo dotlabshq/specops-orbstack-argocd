@@ -1,0 +1,126 @@
+# kube-prometheus-stack Helm Values — Local OrbStack Development
+# Chart: kube-prometheus-stack 81.5.2 (app v0.88.1)
+# Ref: https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
+#
+# Optimized for local dev: ~230m CPU / 528Mi RAM total (~75% below defaults)
+
+# -- Global settings
+fullnameOverride: prometheus
+
+# -- Prometheus
+prometheus:
+  prometheusSpec:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    # Reduced retention for local dev
+    retention: 6h
+    retentionSize: 1GB
+    # No persistent storage (ephemeral is fine locally)
+    storageSpec: {}
+    # Lower scrape frequency to reduce load
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    # Discover ServiceMonitors in all namespaces
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    # Single replica
+    replicas: 1
+
+# -- Alertmanager
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
+    storage: {}
+
+# -- Grafana
+grafana:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  # Ingress for *.k8s.orb.local
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "local-ca-issuer"
+    hosts:
+      - grafana.k8s.orb.local
+    tls:
+      - hosts:
+          - grafana.k8s.orb.local
+        secretName: grafana-tls
+  # Local dev credentials
+  adminUser: admin
+  adminPassword: admin
+  # No persistence needed locally
+  persistence:
+    enabled: false
+  # Sidecar for dashboard/datasource auto-loading
+  sidecar:
+    dashboards:
+      enabled: true
+    datasources:
+      enabled: true
+
+# -- Disable components not available on OrbStack
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# -- Node exporter (reduced)
+nodeExporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 50m
+      memory: 32Mi
+
+# -- Prometheus Operator (reduced)
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  admissionWebhooks:
+    enabled: true
+    patch:
+      enabled: true
+
+# -- kube-state-metrics (reduced)
+kubeStateMetrics:
+  enabled: true
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 50m
+      memory: 64Mi

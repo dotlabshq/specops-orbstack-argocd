@@ -1,0 +1,36 @@
+# ingress-nginx Helm Values — Local OrbStack Development
+# Chart: ingress-nginx 4.14.3 (app 1.14.3)
+# Ref: https://github.com/kubernetes/ingress-nginx/tree/main/charts/ingress-nginx
+
+controller:
+  # OrbStack provides LoadBalancer support
+  service:
+    type: LoadBalancer
+
+  # Watch all Ingress resources regardless of class annotation
+  watchIngressWithoutClass: true
+  ingressClassResource:
+    default: true
+
+  # Resource limits for local dev
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  # Metrics for Prometheus
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+  # Admission webhooks (useful for validation)
+  admissionWebhooks:
+    enabled: true
+
+# Default backend not needed locally
+defaultBackend:
+  enabled: false

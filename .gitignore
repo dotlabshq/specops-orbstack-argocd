@@ -1,0 +1,46 @@
+# specops-orbstack-argocd
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/settings.json
+.vscode/launch.json
+*.code-workspace
+
+# Terraform (not used, but prevent accidental commits)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Kubernetes
+*.kubeconfig
+kubeconfig
+
+# Helm
+charts/
+*.tgz
+
+# Secrets — NEVER commit
+*.key
+*.pem
+*.p12
+*.jks
+secrets/
+*.secret.yaml
+.env
+.env.*
+
+# Sealed Secrets public cert (ok to keep, but ignore generated ones)
+/tmp/
+
+# Build artifacts
+dist/
+build/

@@ -1,0 +1,17 @@
+# sealed-secrets Helm Values — Local OrbStack Development
+# Chart: sealed-secrets 2.18.0 (app 0.34.0)
+# Ref: https://github.com/bitnami-labs/sealed-secrets/tree/main/helm/sealed-secrets
+
+# Resource limits for local dev
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 50m
+    memory: 64Mi
+
+# Metrics for Prometheus
+metrics:
+  serviceMonitor:
+    enabled: true

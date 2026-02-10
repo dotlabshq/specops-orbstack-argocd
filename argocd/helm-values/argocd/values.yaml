@@ -1,0 +1,86 @@
+# ArgoCD Helm Values — Local OrbStack Development
+# Chart: argo-cd 9.0.1 (ArgoCD v3.1.9)
+# Ref: https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd
+
+# -- Global
+global:
+  domain: argocd.k8s.orb.local
+
+# -- Configs
+configs:
+  params:
+    # Let ingress-nginx handle TLS termination
+    server.insecure: true
+
+  # No custom repositories needed for bootstrap
+  # Helm chart repos are specified per-Application in sources
+
+# -- Server
+server:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "local-ca-issuer"
+    tls: true
+    # hostname derived from global.domain
+
+# -- Repo Server
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# -- Application Controller
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# -- Redis
+redis:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+# -- Dex (disable — not needed for local dev)
+dex:
+  enabled: false
+
+# -- Notifications (disable — not needed for local dev)
+notifications:
+  enabled: false
+
+# -- ApplicationSet Controller
+applicationsetController:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
